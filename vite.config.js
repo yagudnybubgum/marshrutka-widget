@@ -3,9 +3,11 @@ import { fileURLToPath } from 'url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import svgr from 'vite-plugin-svgr'
-import { writeSeoFiles } from './scripts/seo-data.mjs'
+import { writeDistExtras, writeSeoFiles } from './scripts/seo-data.mjs'
 
-const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public')
+const rootDir = path.dirname(fileURLToPath(import.meta.url))
+const publicDir = path.join(rootDir, 'public')
+const distDir = path.join(rootDir, 'dist')
 
 function seoHomePlugin() {
   return {
@@ -16,6 +18,10 @@ function seoHomePlugin() {
     },
     configureServer() {
       writeSeoFiles(publicDir)
+    },
+    closeBundle() {
+      if (process.env.VITEST) return
+      writeDistExtras(distDir)
     },
   }
 }

@@ -3,11 +3,14 @@ import path from 'path'
 import { processScheduleForFull } from '../src/utils/schedule/processSchedule.js'
 import {
   SITE_ORIGIN,
+  appShellPaths,
   buildRobotsTxt,
   buildSitemap,
   pageIsIndexable,
+  renderNotFoundDocument,
   renderRouteDocument,
   routeCatalog,
+  shellWithCanonical,
   summarizeLadozhskaya,
   summarizeSchedule,
 } from '../src/seo/render.js'
@@ -128,4 +131,17 @@ export function writeSeoFiles(publicDir) {
 
   const indexed = pages.filter((item) => item.index).map((item) => item.page.slug)
   console.log(`[seo] ${pages.length} pages, indexed: ${indexed.join(', ') || 'none'}`)
+}
+
+export function writeDistExtras(distDir) {
+  const indexPath = path.join(distDir, 'index.html')
+  const indexHtml = fs.readFileSync(indexPath, 'utf8')
+
+  for (const routePath of appShellPaths()) {
+    const dir = path.join(distDir, routePath)
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(path.join(dir, 'index.html'), shellWithCanonical(indexHtml, routePath))
+  }
+
+  fs.writeFileSync(path.join(distDir, '404.html'), renderNotFoundDocument())
 }

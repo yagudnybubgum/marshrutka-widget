@@ -4,10 +4,13 @@ import {
   SITE_ORIGIN,
   buildRobotsTxt,
   buildSitemap,
+  appShellPaths,
   injectHomeIndex,
   renderHomeIndex,
+  renderNotFoundDocument,
   renderRouteDocument,
   routeCatalog,
+  shellWithCanonical,
   summarizeSchedule,
 } from './render.js'
 
@@ -127,6 +130,40 @@ describe('home index', () => {
       '<html><body><div id="root"></div><section id="schedules">routes</section></body></html>',
     )
     expect(injectHomeIndex(once, section)).toBe(once)
+  })
+})
+
+describe('not found page', () => {
+  const html = renderNotFoundDocument()
+
+  it('is a noindex page with a way home and does not claim to be the homepage', () => {
+    expect(html).toContain('<title>Страница не найдена — Маршрутки Янино-1</title>')
+    expect(html).toContain('name="robots" content="noindex"')
+    expect(html).toContain('href="/"')
+    expect(html).toContain('href="/533/"')
+    expect(html).not.toContain('rel="canonical"')
+    expect(html).not.toContain('id="root"')
+  })
+})
+
+describe('app shells', () => {
+  it('covers the routes GitHub Pages would otherwise 404', () => {
+    const paths = appShellPaths()
+    expect(paths).toContain('about')
+    expect(paths).toContain('privacy-policy')
+    expect(paths).toContain('full/533')
+    expect(paths).toContain('map/533')
+    expect(paths).toContain('full533')
+    expect(paths).not.toContain('533')
+    expect(paths).not.toContain('s-ladozhskoy')
+  })
+
+  it('points full and map shells at the indexable route page', () => {
+    const source = '<link rel="canonical" href="https://yanino.online/" />'
+    expect(shellWithCanonical(source, 'full/533')).toContain(
+      'href="https://yanino.online/533/"',
+    )
+    expect(shellWithCanonical(source, 'about')).toBe(source)
   })
 })
 

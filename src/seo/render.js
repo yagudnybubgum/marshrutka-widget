@@ -360,6 +360,61 @@ ${urls}
 `
 }
 
+export function appShellPaths() {
+  const ids = routeCatalog.filter((page) => page.kind === 'route').map((page) => page.id)
+  return [
+    'about',
+    'privacy-policy',
+    'homescreen',
+    'ds',
+    'anatomy',
+    ...ids.flatMap((id) => [`full/${id}`, `map/${id}`, `full${id}`]),
+  ]
+}
+
+export function shellWithCanonical(html, routePath) {
+  const id = routePath.match(/^(?:full|map)\/(.+)$/)?.[1] ?? routePath.match(/^full(.+)$/)?.[1]
+  const page = routeCatalog.find((item) => item.id === id)
+  if (!page) return html
+  return html.replace(
+    '<link rel="canonical" href="https://yanino.online/" />',
+    `<link rel="canonical" href="${SITE_ORIGIN}/${page.slug}/" />`,
+  )
+}
+
+export function renderNotFoundDocument() {
+  const links = routeCatalog
+    .map((page) => {
+      const label = page.kind === 'hub' ? page.name : `${page.name} — ${page.destination}`
+      return `<a href="/${page.slug}/">${escapeHtml(label)}</a>`
+    })
+    .join('')
+
+  return `<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Страница не найдена — Маршрутки Янино-1</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/svg+xml" href="/fav.svg" />
+  <style>${PAGE_CSS}</style>
+</head>
+<body>
+  <div class="wrap">
+    <header><a href="/">Маршрутки Янино-1</a></header>
+    <main>
+      <h1>Такой страницы нет</h1>
+      <p class="lead">Адрес не существует. Расписание маршруток Янино-1 — на главной и на страницах маршрутов.</p>
+      <p class="widget"><a href="/">На главную</a></p>
+    </main>
+    <nav>${links}</nav>
+  </div>
+</body>
+</html>
+`
+}
+
 export function buildRobotsTxt() {
   return `User-agent: *
 Allow: /
