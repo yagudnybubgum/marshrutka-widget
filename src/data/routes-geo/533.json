@@ -5,7 +5,7 @@
       "id": "from_ladozhskaya",
       "name": "С Ладожской",
       "stops": [
-        { "id": "ladozhskaya", "name": "м. Ладожская", "lat": 59.93274, "lng": 30.441484 },
+        { "id": "ladozhskaya", "name": "м. Ладожская", "lat": 59.932317, "lng": 30.435845 },
         { "id": "peredovikov", "name": "Улица Передовиков", "lat": 59.941857, "lng": 30.466825 },
         { "id": "industrialnyy", "name": "Индустриальный проспект", "lat": 59.94485, "lng": 30.479298 },
         { "id": "osipenko", "name": "Улица Осипенко", "lat": 59.944982, "lng": 30.486477 },

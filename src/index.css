@@ -96,8 +96,8 @@ body.is-scroll-locked {
   --accent-ink: 33 69 157; /* channels → text-accent-ink/70 */
 
   /* Feedback */
-  --alert: #ffddd1;
-  --alert-ink: 143 51 28; /* #8f331c — channels → text-alert-ink/70 */
+  --alert: #fff0b8;
+  --alert-ink: 107 78 0; /* #6b4e00 — channels → text-alert-ink/70 */
   --danger: #ffe2de;
   --danger-ink: #a51e24;
   --highlight: #d3ebff;

@@ -19,8 +19,8 @@ const LADOZHSKAYA_STOP =
     ?.find((d) => d.id === 'from_ladozhskaya')
     ?.stops?.find((s) => s.id === 'ladozhskaya') ?? {
     name: 'м. Ладожская',
-    lat: 59.93274,
-    lng: 30.441484,
+    lat: 59.932317,
+    lng: 30.435845,
   }
 
 /**
