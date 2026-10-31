@@ -34,7 +34,7 @@ export const copy = {
     followingPrefix: 'Следующие в',
     previousLeft: (until) => `Предыдущая ушла ${until} назад`,
     emptyDirection: 'Нет данных по этому направлению.',
-    stopMovingSoon: 'С 1 ноября остановка опять переедет',
+    stopMovingSoon: 'Завтра остановка опять переедет',
     stopMoved: 'Остановка опять переехала',
     viewOnMap: 'Посмотреть на карте',
     stopLadozhskayaTitle: 'Остановка на Ладожской',
