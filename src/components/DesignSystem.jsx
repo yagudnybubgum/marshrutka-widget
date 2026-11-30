@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ROUTES } from '../config/routes'
 import {
   CSS_PALETTE,
@@ -27,6 +27,7 @@ import {
 
 const DS_NAV = [
   { id: 'how', label: 'How it works' },
+  { id: 'theme', label: 'Theme' },
   { id: 'palette', label: '1 · Palette' },
   { id: 'radius', label: '1b · Radius' },
   { id: 'live', label: 'Live sync' },
@@ -138,10 +139,12 @@ function Swatch({ token, revision = 0 }) {
 }
 
 function CssVarSwatch({ cssVar, revision = 0 }) {
+  const ref = useRef(null)
   const [value, setValue] = useState('')
 
   useEffect(() => {
-    setValue(readCssVar(cssVar))
+    if (!ref.current) return
+    setValue(getComputedStyle(ref.current).getPropertyValue(cssVar).trim())
   }, [cssVar, revision])
 
   const color = asCssColor(value)
@@ -150,7 +153,7 @@ function CssVarSwatch({ cssVar, revision = 0 }) {
     : value
 
   return (
-    <div className="flex flex-col gap-1.5 min-w-0">
+    <div ref={ref} className="flex flex-col gap-1.5 min-w-0">
       <div
         className="h-12 w-full rounded-md border border-ink/10"
         style={{ backgroundColor: color }}
@@ -358,19 +361,82 @@ function RadiusSwatch({ token, revision = 0 }) {
   )
 }
 
+const THEME_OPTIONS = [
+  { id: 'auto', label: 'Auto' },
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
+]
+
+/** Preview switch for /ds only: sets data-theme on <html>, reset on leave. */
+function ThemeSection({ onChange }) {
+  const [mode, setMode] = useState('auto')
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (mode === 'auto') delete root.dataset.theme
+    else root.dataset.theme = mode
+    onChange?.()
+  }, [mode, onChange])
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const handle = () => onChange?.()
+    mq.addEventListener('change', handle)
+    return () => {
+      mq.removeEventListener('change', handle)
+      delete document.documentElement.dataset.theme
+    }
+  }, [onChange])
+
+  return (
+    <section id="theme" className={`space-y-4 ${SECTION_SCROLL}`}>
+      <div>
+        <h2 className="text-lg font-medium text-ink">Theme</h2>
+        <p className="text-sm text-ink/70 mt-1">
+          Dark theme turns on automatically from the device setting (
+          <code className="text-ink">prefers-color-scheme: dark</code>). Components don’t change —
+          only token values do. <code className="text-ink">data-theme=&quot;light|dark&quot;</code>{' '}
+          on any element forces a theme for its subtree (this switch, /anatomy).
+        </p>
+      </div>
+      <div className="rounded-lg bg-surface p-4 border border-ink/10">
+        <ChipGroup>
+          {THEME_OPTIONS.map((opt) => (
+            <Chip key={opt.id} active={mode === opt.id} onClick={() => setMode(opt.id)}>
+              {opt.label}
+            </Chip>
+          ))}
+        </ChipGroup>
+      </div>
+    </section>
+  )
+}
+
+const PALETTE_THEMES = [
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
+]
+
 function CssPaletteSection({ revision }) {
   return (
     <section id="palette" className={`space-y-4 ${SECTION_SCROLL}`}>
       <div>
         <h2 className="text-lg font-medium text-ink">1 · CSS palette</h2>
         <p className="text-sm text-ink/70 mt-1">
-          Everything below comes from <code className="text-ink">:root</code>. We keep few color
-          tokens and use opacity for softer text (
-          <code className="text-ink">text-ink/70</code>, etc.).
+          Everything below comes from <code className="text-ink">src/index.css</code>: light values
+          on <code className="text-ink">:root</code>, dark values under{' '}
+          <code className="text-ink">prefers-color-scheme: dark</code>. We keep few color tokens and
+          use opacity for softer text (<code className="text-ink">text-ink/70</code>, etc.).
         </p>
       </div>
 
-      <div className="space-y-6 rounded-lg bg-surface p-4 border border-ink/10">
+      {PALETTE_THEMES.map((theme) => (
+      <div
+        key={theme.id}
+        data-theme={theme.id}
+        className="space-y-6 rounded-lg bg-surface p-4 border border-ink/10 text-ink"
+      >
+        <p className="text-xs font-mono uppercase tracking-wide text-ink/50">{theme.label}</p>
         {CSS_PALETTE.map((group) => (
           <div key={group.id} className="space-y-3">
             <div>
@@ -415,6 +481,7 @@ function CssPaletteSection({ revision }) {
           </div>
         ))}
       </div>
+      ))}
     </section>
   )
 }
@@ -422,6 +489,7 @@ function CssPaletteSection({ revision }) {
 function LiveSyncDemo({ onChange }) {
   const [muted, setMuted] = useState('#f8fafd')
   const [accentSoft, setAccentSoft] = useState('#deedff')
+  const [touched, setTouched] = useState({ muted: false, accent: false })
 
   useEffect(() => {
     const nextMuted = readCssVar('--surface-muted')
@@ -431,20 +499,22 @@ function LiveSyncDemo({ onChange }) {
   }, [])
 
   useEffect(() => {
+    if (!touched.muted) return undefined
     document.documentElement.style.setProperty('--surface-muted', muted)
     onChange?.()
     return () => {
       document.documentElement.style.removeProperty('--surface-muted')
     }
-  }, [muted, onChange])
+  }, [muted, touched.muted, onChange])
 
   useEffect(() => {
+    if (!touched.accent) return undefined
     document.documentElement.style.setProperty('--accent-soft', accentSoft)
     onChange?.()
     return () => {
       document.documentElement.style.removeProperty('--accent-soft')
     }
-  }, [accentSoft, onChange])
+  }, [accentSoft, touched.accent, onChange])
 
   return (
     <section id="live" className={`space-y-4 ${SECTION_SCROLL}`}>
@@ -461,7 +531,10 @@ function LiveSyncDemo({ onChange }) {
           <input
             type="color"
             value={muted.startsWith('#') && muted.length === 7 ? muted : '#f8fafd'}
-            onChange={(e) => setMuted(e.target.value)}
+            onChange={(e) => {
+              setTouched((t) => ({ ...t, muted: true }))
+              setMuted(e.target.value)
+            }}
             className="h-9 w-12 cursor-pointer rounded border border-ink/10 bg-transparent"
           />
           <code className="text-xs text-ink/60">{muted}</code>
@@ -471,7 +544,10 @@ function LiveSyncDemo({ onChange }) {
           <input
             type="color"
             value={accentSoft.startsWith('#') && accentSoft.length === 7 ? accentSoft : '#deedff'}
-            onChange={(e) => setAccentSoft(e.target.value)}
+            onChange={(e) => {
+              setTouched((t) => ({ ...t, accent: true }))
+              setAccentSoft(e.target.value)
+            }}
             className="h-9 w-12 cursor-pointer rounded border border-ink/10 bg-transparent"
           />
           <code className="text-xs text-ink/60">{accentSoft}</code>
@@ -769,6 +845,7 @@ function DesignSystem() {
         </header>
 
         <HowItWorks />
+        <ThemeSection onChange={bump} />
         <CssPaletteSection revision={revision} />
         <RadiusSection revision={revision} />
         <LiveSyncDemo onChange={bump} />

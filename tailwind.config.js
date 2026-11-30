@@ -42,6 +42,8 @@ export default {
           ink: 'var(--danger-ink)',
         },
         highlight: 'var(--highlight)',
+        // channels → bg-scrim/40
+        scrim: 'rgb(var(--scrim) / <alpha-value>)',
         stroke: 'var(--stroke)',
         'map-line': 'var(--map-line)',
         route: {

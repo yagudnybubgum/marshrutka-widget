@@ -343,6 +343,7 @@ export default function AnatomyPage() {
   return (
     <div
       ref={rootRef}
+      data-theme="light"
       className="anatomy-page min-h-[100dvh] w-full overflow-hidden bg-white text-black"
     >
       <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-[560px] items-center justify-center px-6 py-10">

@@ -8,6 +8,8 @@
  * 5. .hover-darken — darkens background by --hover-darken
  * 6. Radius: --radius-* → rounded-{sm|md|lg|xl|2xl|3xl|full}
  * 7. Type: Google Sans + TW text-* / font-* (see TYPE_SCALE / TYPE_USAGE)
+ * 8. Dark theme: same var names, dark values in index.css under
+ *    prefers-color-scheme: dark (auto) and [data-theme="dark"] (forced). Components never branch on theme.
  */
 
 /** Raw CSS vars from index.css. Keep in sync with :root. */
@@ -44,9 +46,9 @@ export const CSS_PALETTE = [
   {
     id: 'feedback',
     label: 'Feedback',
-    note: 'Alert is soft coral (not yellow). Hover uses .hover-darken.',
-    vars: ['--alert', '--alert-ink', '--danger', '--danger-ink', '--highlight', '--stroke', '--map-line', '--hover-darken'],
-    aliases: [{ css: '--map-line', pointsTo: '--accent' }],
+    note: 'Alert is soft yellow. Hover mixes --hover-overlay (black in light, white in dark) by --hover-darken. Scrim dims the page under sheets: bg-scrim/40.',
+    vars: ['--alert', '--alert-ink', '--danger', '--danger-ink', '--highlight', '--stroke', '--map-line', '--scrim', '--hover-overlay', '--hover-darken'],
+    aliases: [{ css: '--map-line', pointsTo: '--accent (light) · #3061d8 in dark — map tiles stay light' }],
   },
   {
     id: 'routes',
@@ -382,6 +384,7 @@ export const TOKEN_GROUPS = [
       { name: 'highlight', css: '--highlight', tw: 'bg-highlight', role: 'bg' },
       { name: 'stroke', css: '--stroke', tw: 'border-stroke', role: 'border' },
       { name: 'map-line', css: '--map-line', tw: 'bg-map-line', role: 'bg' },
+      { name: 'scrim/40', css: '--scrim', tw: 'bg-scrim/40', role: 'bg' },
     ],
   },
 ]

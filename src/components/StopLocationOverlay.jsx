@@ -52,7 +52,7 @@ const StopLocationOverlay = ({ open, onClose, stop, title }) => {
         dismissible
       >
         <Drawer.Portal>
-          <Drawer.Overlay className="fixed inset-0 z-50 bg-ink/40" />
+          <Drawer.Overlay className="fixed inset-0 z-50 bg-scrim/40" />
           <Drawer.Content
             aria-describedby={undefined}
             className="fixed inset-x-0 bottom-0 z-50 flex h-full flex-col rounded-t-3xl bg-surface shadow-xl outline-none"
@@ -100,7 +100,7 @@ const StopLocationOverlay = ({ open, onClose, stop, title }) => {
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={heading}>
       <button
         type="button"
-        className="absolute inset-0 bg-ink/40"
+        className="absolute inset-0 bg-scrim/40"
         aria-label={copy.a11y.close}
         onClick={onClose}
       />

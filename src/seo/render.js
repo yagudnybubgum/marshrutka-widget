@@ -143,6 +143,13 @@ const PAGE_CSS = `
   }
   nav { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #d3d8e0; }
   nav a { font-size: 0.875rem; }
+  :root { color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) {
+    html, body { background: #0e1217; color: #e2e7ef; }
+    a { color: #b3ccff; }
+    .times li { background: #181d24; border-color: #343b46; }
+    nav { border-top-color: #343b46; }
+  }
 `
 
 export function escapeHtml(value) {

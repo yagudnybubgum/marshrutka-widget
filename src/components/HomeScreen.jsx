@@ -80,7 +80,7 @@ const HomeScreen = () => {
         dismissible
       >
         <Drawer.Portal>
-          <Drawer.Overlay className="fixed inset-0 z-50 bg-ink/40" />
+          <Drawer.Overlay className="fixed inset-0 z-50 bg-scrim/40" />
           <Drawer.Content
             aria-describedby={undefined}
             className="fixed inset-x-0 bottom-0 z-50 flex h-full flex-col rounded-t-3xl bg-surface shadow-xl outline-none pb-[env(safe-area-inset-bottom,0px)]"
