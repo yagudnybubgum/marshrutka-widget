@@ -4,6 +4,7 @@ import { formatTime, formatTimeUntil } from './formatTime.js'
 import { formatDirectionName } from './formatDirectionName.js'
 import { getScheduleWindow } from './getScheduleWindow.js'
 import { getCancelledTimesToday, filterCancelledTimes } from './cancellations.js'
+import { resolveScheduleFile } from './resolveScheduleFile.js'
 import { isHoliday, isWeekendOrHoliday } from '../holidays.js'
 
 describe('parseTime', () => {
@@ -130,5 +131,20 @@ describe('holidays', () => {
   it('combines weekends and holidays', () => {
     expect(isWeekendOrHoliday(new Date(2026, 6, 11))).toBe(true)
     expect(isWeekendOrHoliday(new Date(2026, 6, 8))).toBe(false)
+  })
+})
+
+describe('resolveScheduleFile', () => {
+  it('keeps the current 605 timetable before December 14', () => {
+    expect(resolveScheduleFile('605', new Date(2026, 11, 13, 23, 59))).toBe('605')
+  })
+
+  it('switches 605 to the new timetable from December 14', () => {
+    expect(resolveScheduleFile('605', new Date(2026, 11, 14, 0, 0))).toBe('605.2026-12-14')
+    expect(resolveScheduleFile('605', new Date(2027, 0, 5))).toBe('605.2026-12-14')
+  })
+
+  it('leaves routes without versions alone', () => {
+    expect(resolveScheduleFile('533', new Date(2026, 11, 14))).toBe('533')
   })
 })

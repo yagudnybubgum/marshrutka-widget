@@ -1,5 +1,6 @@
 import { getBasePath } from './getBasePath.js'
 import { copy } from '../../config/copy.js'
+import { resolveScheduleFile } from './resolveScheduleFile.js'
 
 const cache = new Map()
 const inflight = new Map()
@@ -9,21 +10,23 @@ export function clearScheduleCache() {
 }
 
 export function peekScheduleRaw(routeId) {
-  return cache.get(routeId) ?? null
+  return cache.get(resolveScheduleFile(routeId)) ?? null
 }
 
 export async function loadScheduleRaw(routeId) {
-  if (cache.has(routeId)) {
-    return cache.get(routeId)
+  const file = resolveScheduleFile(routeId)
+
+  if (cache.has(file)) {
+    return cache.get(file)
   }
 
-  if (inflight.has(routeId)) {
-    return inflight.get(routeId)
+  if (inflight.has(file)) {
+    return inflight.get(file)
   }
 
   const promise = (async () => {
     const basePath = getBasePath()
-    const filePath = `${basePath}schedules/${routeId}.json`.replace(/\/\//g, '/')
+    const filePath = `${basePath}schedules/${file}.json`.replace(/\/\//g, '/')
 
     const response = await fetch(filePath)
     if (!response.ok) {
@@ -31,16 +34,16 @@ export async function loadScheduleRaw(routeId) {
     }
 
     const data = await response.json()
-    cache.set(routeId, data)
+    cache.set(file, data)
     return data
   })()
 
-  inflight.set(routeId, promise)
+  inflight.set(file, promise)
 
   try {
     return await promise
   } finally {
-    inflight.delete(routeId)
+    inflight.delete(file)
   }
 }
 

@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { processScheduleForFull } from '../src/utils/schedule/processSchedule.js'
+import { resolveScheduleFile } from '../src/utils/schedule/resolveScheduleFile.js'
 import {
   SITE_ORIGIN,
   appShellPaths,
@@ -25,7 +26,7 @@ export function loadSchedulesById(publicDir) {
 
   for (const page of routeCatalog) {
     if (page.kind !== 'route') continue
-    const file = path.join(dir, `${page.id}.json`)
+    const file = path.join(dir, `${resolveScheduleFile(page.id)}.json`)
     if (!fs.existsSync(file)) {
       byId[page.id] = { schedule: emptySchedule(), mtime: null }
       continue
