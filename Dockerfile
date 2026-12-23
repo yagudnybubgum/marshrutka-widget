@@ -12,7 +12,7 @@ RUN npm ci
 # Копируем исходный код
 COPY . .
 
-# Ключ Яндекс.Карт (build-arg / Coolify env)
+# Ключ Яндекс.Карт (build-arg)
 ARG VITE_YANDEX_MAPS_KEY
 ENV VITE_YANDEX_MAPS_KEY=$VITE_YANDEX_MAPS_KEY
 

@@ -50,15 +50,58 @@ npm run dev
 
 ## Деплой
 
-### GitHub Pages
+Сайт — статический, хостится на **GitHub Pages**: https://yanino.online
 
-1. Settings → Pages → Source: GitHub Actions
-2. Push в `main` / `master`
-3. Домен: `yanino.online` (см. `public/CNAME`)
+### Как выкатить изменения
 
-### Docker / Coolify
+Запушьте коммит в `main` (или влейте в него PR). Дальше всё делает workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
-См. `COOLIFY_DEPLOY.md` и `Dockerfile`.
+1. `npm ci`
+2. `npm run lint` и `npm test` — если что-то упало, деплоя не будет, на сайте останется прежняя версия
+3. `npm run build` — конвертация расписаний, генерация SEO-страниц и сборка в `dist/`
+4. публикация `dist/` в GitHub Pages
+
+Обычно это занимает около минуты. Ход и ошибки видны во вкладке [Actions](https://github.com/yagudnybubgum/marshrutka-widget/actions). Там же можно запустить деплой вручную, без нового коммита: **Deploy to GitHub Pages → Run workflow**, ветка `main`.
+
+Перед пушем стоит прогнать те же проверки локально:
+
+```bash
+npm run lint && npm test && npm run build
+```
+
+Посмотреть собранную версию: `npm run preview`.
+
+### Как откатить
+
+Отмените неудачный коммит и запушьте — сайт пересоберётся:
+
+```bash
+git revert <commit>
+git push origin main
+```
+
+### Настройки
+
+Всё уже настроено. Список пригодится, если что-то сломалось или проект переезжает в другой репозиторий.
+
+| Что | Где | Значение |
+| --- | --- | --- |
+| Источник Pages | Settings → Pages → Source | GitHub Actions |
+| Домен | Settings → Pages → Custom domain | `yanino.online`, включён Enforce HTTPS |
+| Ветка для деплоя | Settings → Environments → `github-pages` | только `main` |
+| Ключ Яндекс.Карт | Settings → Secrets and variables → Actions | `VITE_YANDEX_MAPS_KEY` |
+| DNS `yanino.online` | у регистратора домена | A-записи `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` |
+| DNS `www.yanino.online` | у регистратора домена | CNAME `yagudnybubgum.github.io` |
+
+- SSL-сертификат выпускает и продлевает GitHub.
+- Ключ Яндекс.Карт подставляется при сборке: после смены секрета нужно заново запустить деплой. Без ключа сборка пройдёт, но карты работать не будут. Ключ попадает в публичный JS, поэтому ограничьте его по домену в кабинете разработчика Яндекса.
+- Для локальной разработки скопируйте `.env.example` в `.env.local` и впишите ключ. `.env.local` не коммитится.
+- Папки `dist/` и `public/schedules/` создаются при сборке, коммитить их не нужно.
+
+### Что не используется для деплоя
+
+- `npm run deploy` и ветка `gh-pages` — старый способ. Pages публикует только то, что собрал workflow, поэтому на сайт они не влияют.
+- `Dockerfile` и `nginx.conf` — для запуска сайта в контейнере, в проде не участвуют.
 
 ## Обновление праздников
 
