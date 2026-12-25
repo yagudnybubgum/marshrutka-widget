@@ -196,8 +196,8 @@ const MarshrutkaWidget = ({ routeNumber = '533', onScheduleChange }) => {
 
   const schedule = useMemo(() => {
     if (!rawData) return null
-    return processScheduleForWidget(rawData, now)
-  }, [rawData, now])
+    return processScheduleForWidget(rawData, now, routeNumber)
+  }, [rawData, now, routeNumber])
 
   useEffect(() => {
     if (schedule) {

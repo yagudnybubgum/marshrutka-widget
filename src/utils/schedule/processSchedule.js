@@ -1,7 +1,7 @@
 import { parseTime } from './parseTime.js'
 import { formatDirectionName } from './formatDirectionName.js'
 import { filterCancelledTimes } from './cancellations.js'
-import { isWeekendOrHoliday } from '../holidays.js'
+import { usesWeekendSchedule } from '../holidays.js'
 import { copy } from '../../config/copy.js'
 
 function detectFormat(data) {
@@ -48,10 +48,10 @@ function extractTimesForColumn(bodyRows, colIdx) {
     .sort((a, b) => a - b)
 }
 
-export function processScheduleForWidget(data, date = new Date()) {
+export function processScheduleForWidget(data, date = new Date(), routeId = null) {
   if (!data || data.length < 2) return null
 
-  const isWeekend = isWeekendOrHoliday(date)
+  const isWeekend = usesWeekendSchedule(date, routeId)
   const { hasPeriodInfo, periodRow, directionRow, bodyRows } = detectFormat(data)
   const columnMeta = buildColumnMeta(hasPeriodInfo, periodRow, directionRow)
 
@@ -95,7 +95,7 @@ export function processScheduleForFull(data, { routeId = null, date = new Date()
 
   const { hasPeriodInfo, periodRow, directionRow, bodyRows } = detectFormat(data)
   const columnMeta = buildColumnMeta(hasPeriodInfo, periodRow, directionRow)
-  const isWeekend = isWeekendOrHoliday(date)
+  const isWeekend = usesWeekendSchedule(date, routeId)
 
   const buildColumns = () => {
     const columns = []
@@ -157,7 +157,7 @@ export function processScheduleForFull(data, { routeId = null, date = new Date()
 export function extractLadozhskayaDepartures(data, date = new Date(), routeId = null) {
   if (!data || data.length < 2) return []
 
-  const isWeekend = isWeekendOrHoliday(date)
+  const isWeekend = usesWeekendSchedule(date, routeId)
   const { hasPeriodInfo, periodRow, directionRow, bodyRows } = detectFormat(data)
 
   const ladozhskayaColumnIndexes = []

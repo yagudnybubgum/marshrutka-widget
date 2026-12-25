@@ -1,11 +1,12 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { parseTime } from './parseTime.js'
 import { formatTime, formatTimeUntil } from './formatTime.js'
 import { formatDirectionName } from './formatDirectionName.js'
 import { getScheduleWindow } from './getScheduleWindow.js'
 import { getCancelledTimesToday, filterCancelledTimes } from './cancellations.js'
 import { resolveScheduleFile } from './resolveScheduleFile.js'
-import { isHoliday, isWeekendOrHoliday } from '../holidays.js'
+import { isHoliday, isWeekendOrHoliday, usesWeekendSchedule } from '../holidays.js'
+import { extractLadozhskayaDepartures, processScheduleForWidget } from './processSchedule.js'
 
 describe('parseTime', () => {
   it('parses HH:MM strings', () => {
@@ -131,6 +132,55 @@ describe('holidays', () => {
   it('combines weekends and holidays', () => {
     expect(isWeekendOrHoliday(new Date(2026, 6, 11))).toBe(true)
     expect(isWeekendOrHoliday(new Date(2026, 6, 8))).toBe(false)
+  })
+
+  it('matches the official 2027 calendar: 118 days off, 247 working days', () => {
+    const days = Array.from({ length: 365 }, (_, i) => new Date(2027, 0, 1 + i))
+    expect(days.filter(isWeekendOrHoliday)).toHaveLength(118)
+  })
+
+  it('applies the moved days off', () => {
+    expect(isWeekendOrHoliday(new Date(2026, 11, 31))).toBe(true)
+    expect(isWeekendOrHoliday(new Date(2027, 1, 20))).toBe(false)
+    expect(isWeekendOrHoliday(new Date(2027, 1, 22))).toBe(true)
+    expect(isWeekendOrHoliday(new Date(2027, 10, 5))).toBe(true)
+    expect(isWeekendOrHoliday(new Date(2027, 11, 31))).toBe(true)
+  })
+})
+
+describe('533 over the 2026/27 New Year holidays', () => {
+  const data = [
+    ['Будни', 'Будни', 'Выходные', 'Выходные'],
+    ['Янино1_=>_Ладожская', 'Ладожская_=>_Янино1', 'Янино1_=>_Ладожская', 'Ладожская_=>_Янино1'],
+    ['6:00', '6:30', '8:00', '8:30'],
+  ]
+  // Dec 31 2026 is a Thursday, so Jan 2–3 and 9–10 are the weekends.
+  const days = Array.from({ length: 11 }, (_, i) => new Date(2026, 11, 31 + i))
+  const expected = [false, false, true, true, false, false, false, false, false, true, true]
+
+  it('follows the day of the week from December 31 to January 10', () => {
+    expect(days.map((d) => usesWeekendSchedule(d, '533'))).toEqual(expected)
+    expect(days.map((d) => processScheduleForWidget(data, d, '533').direction1[0]))
+      .toEqual(expected.map((weekend) => (weekend ? 480 : 360)))
+    expect(days.map((d) => extractLadozhskayaDepartures(data, d, '533')[0]))
+      .toEqual(expected.map((weekend) => (weekend ? 510 : 390)))
+  })
+
+  it('stays that way when those dates are listed as holidays, for 533 only', async () => {
+    vi.resetModules()
+    vi.doMock('../../data/holidays.json', () => ({
+      default: { 2026: ['2026-12-31'], 2027: ['2027-01-01', '2027-01-11'] },
+    }))
+    try {
+      const { usesWeekendSchedule: uses } = await import('../holidays.js')
+      expect(uses(new Date(2026, 11, 31), '533')).toBe(false)
+      expect(uses(new Date(2027, 0, 1), '533')).toBe(false)
+      expect(uses(new Date(2027, 0, 1), '453')).toBe(true)
+      expect(uses(new Date(2027, 0, 11), '533')).toBe(true)
+    } finally {
+      vi.doUnmock('../../data/holidays.json')
+      vi.resetModules()
+    }
   })
 })
 

@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useNow } from '../context/TimeContext'
-import { isWeekendOrHoliday } from '../utils/holidays'
+import { usesWeekendSchedule } from '../utils/holidays'
 import { loadScheduleRaw } from '../utils/schedule/loadSchedule'
 import { processScheduleForFull } from '../utils/schedule/processSchedule'
 import { formatTime, getCurrentTimeInMinutes } from '../utils/schedule/formatTime'
@@ -31,7 +31,7 @@ const FullSchedule = ({ routeNumber = '533', onBack }) => {
     ? Number(focusTimeParam)
     : null
 
-  const isWeekend = isWeekendOrHoliday(now)
+  const isWeekend = usesWeekendSchedule(now, routeNumber)
   const [activeTab, setActiveTab] = useState(isWeekend ? 'weekend' : 'weekday')
 
   useEffect(() => {

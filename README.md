@@ -105,4 +105,4 @@ git push origin main
 
 ## Обновление праздников
 
-Праздничные дни хранятся в `src/data/holidays.json`. Обновляйте файл раз в год.
+Праздничные дни хранятся в `src/data/holidays.json`. Обновляйте файл раз в год. Рабочие субботы (из-за переноса выходных) — в `src/data/workingWeekends.js`, периоды, когда маршрут не учитывает праздники, — в `src/data/regularScheduleDates.js`.

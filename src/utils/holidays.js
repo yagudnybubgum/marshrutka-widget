@@ -1,4 +1,6 @@
 import holidaysData from '../data/holidays.json'
+import { regularScheduleDates } from '../data/regularScheduleDates.js'
+import { workingWeekends } from '../data/workingWeekends.js'
 import { copy } from '../config/copy'
 
 const holidaySet = new Set(
@@ -39,10 +41,22 @@ export const isHoliday = (date) => {
   return holidaySet.has(toDateKey(normalized))
 }
 
-export const isWeekendOrHoliday = (date) => {
+const isWeekendDay = (date) => {
   const dayOfWeek = date.getDay()
-  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6
-  return isWeekend || isHoliday(date)
+  return dayOfWeek === 0 || dayOfWeek === 6
+}
+
+export const isWeekendOrHoliday = (date) => {
+  if (workingWeekends.includes(toDateKey(date))) return false
+  return isWeekendDay(date) || isHoliday(date)
+}
+
+/** Whether the route runs its weekend timetable on the given date. */
+export const usesWeekendSchedule = (date, routeId = null) => {
+  const key = toDateKey(date)
+  const ignoresHolidays = (regularScheduleDates[routeId] || [])
+    .some(({ from, to }) => from <= key && key <= to)
+  return ignoresHolidays ? isWeekendDay(date) : isWeekendOrHoliday(date)
 }
 
 export const getDayType = (date) => {
